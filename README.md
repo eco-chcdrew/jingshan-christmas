@@ -5,3 +5,5 @@
 純 HTML、Canvas、Web Audio，沒有用任何框架。
 
 設計：Drew
+
+鋼筆字使用「辰宇落雁體」（SIL Open Font License 1.1），內文使用「霞鶩文楷 TC」。
