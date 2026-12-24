@@ -250,13 +250,14 @@ const strum=(n,v,at)=>{const o=ac.createBufferSource(),q=ac.createGain(),l=ac.cr
 let ci=0,ct=0;const carolSim=()=>{const B=.92,now=ac.currentTime;if(!ct)ct=next_;while(ci<EV.length&&ct+EV[ci][0]*B<now+.35){const[t,n,v]=EV[ci++],at=ct+(t+(t>66?(t-66)*.16:0))*B+Math.random()*.014;if(at<now-.2)continue;strum(n,v,max(now+.01,at))}if(ci>=EV.length&&now>ct+72*B+16){ci=0;ct=now+.5}};
 
 
-/* 背景音樂：真的木吉他錄音。平常是〈平安夜〉，看最後那張圖和信的時候換成〈We Wish You a Merry Christmas〉 */
-const RAW={},SONG={},VOL={night:.29,wish:.42};let now_=null;
-const grabSong=n=>fetch('snd/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>RAW[n]=b).catch(()=>RAW[n]='x');
-const playSong=(n,at)=>{const s=ac.createBufferSource(),q=ac.createGain();s.buffer=SONG[n];q.gain.value=VOL[n];s.connect(q).connect(out);s.start(at);now_={n,s,q,end:at+SONG[n].duration+(n==='wish'?2.5:7)}};
-const carol=()=>{const t=ac.currentTime,w=document.body.classList.contains('ending')?'wish':'night';for(const n in RAW)if(RAW[n]&&RAW[n]!=='x'&&!SONG[n]){const b=RAW[n];RAW[n]=0;ac.decodeAudioData(b,k=>SONG[n]=k,()=>RAW[n]='x')}
-  if(!SONG[w]){if(RAW[w]==='x'&&!now_)carolSim();return}
-  if(!now_)playSong(w,max(t+.05,next_));else if(now_.n!==w){const o=now_;o.q.gain.cancelScheduledValues(t);o.q.gain.setValueAtTime(o.q.gain.value,t);o.q.gain.linearRampToValueAtTime(0,t+1.4);o.s.stop(t+1.5);playSong(w,t+(w==='wish'?1.7:1.9))}else if(t>now_.end)playSong(w,t+.05)};
+/* 背景音樂：真的木吉他錄音。每過一關換一首；看最後那張圖和信的時候是〈We Wish You a Merry Christmas〉 */
+const RAW={},SONG={},VOL={wish:.42},TUNE=['jingle','noel','deck','tree'];let now_=null,dec='';
+const grabSong=n=>RAW[n]?Promise.resolve():fetch('snd/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{RAW[n]=b}).catch(()=>{RAW[n]='x'});
+const tuneNow=()=>document.body.classList.contains('ending')?'wish':won?TUNE[ART.m??[3,2,1,0].find(has)]:'night';
+const playSong=(n,at)=>{const s=ac.createBufferSource(),q=ac.createGain();s.buffer=SONG[n];q.gain.value=VOL[n]||.29;s.connect(q).connect(out);s.start(at);now_={n,s,q,end:at+SONG[n].duration+(n==='wish'?2.5:6)}};
+const carol=()=>{const t=ac.currentTime,w=tuneNow();
+  if(!SONG[w]){if(RAW[w]==='x'){if(!now_)carolSim()}else if(RAW[w]&&dec!==w){dec=w;/* 要用到才解開，手機比較不吃記憶體 */ac.decodeAudioData(RAW[w].slice(0),k=>{SONG[w]=k;dec=''},()=>{RAW[w]='x';dec=''})}if(now_&&t>now_.end&&SONG[now_.n])playSong(now_.n,t+.05);return}
+  if(!now_)playSong(w,max(t+.05,next_));else if(now_.n!==w){const o=now_;o.q.gain.cancelScheduledValues(t);o.q.gain.setValueAtTime(o.q.gain.value,t);o.q.gain.linearRampToValueAtTime(0,t+1.4);o.s.stop(t+1.5);playSong(w,t+1.8);for(const n in SONG)if(n!==w)delete SONG[n]}else if(t>now_.end)playSong(w,t+.05)};
 
 const knock=(hi=0)=>{if(!ac||mute)return;const t=ac.currentTime+.012,f=hi?1174.7:880;for(const[m,v,l]of[[1,.17,.085],[2.42,.075,.045],[4.6,.03,.02]]){const o=ac.createOscillator(),q=ac.createGain();q.gain.value=0;o.frequency.setValueAtTime(f*m*1.05,t);o.frequency.exponentialRampToValueAtTime(f*m,t+.02);q.gain.setValueAtTime(1e-4,t);q.gain.exponentialRampToValueAtTime(v,t+.003);q.gain.exponentialRampToValueAtTime(1e-4,t+l);o.connect(q).connect(out);o.start(t);o.stop(t+l+.02)}};
 /* 雪：軟而悶的簌簌聲。只留低中頻，慢慢起伏；雪片落地是 40～90 毫秒的軟「噗」，不是劈啪 */
@@ -485,7 +486,7 @@ const play_=()=>{const k=G.k,o=GAMES[k];G={k,t:0};$('gskip').hidden=fails[k]<3;$
 const after=()=>{G.ok=0;if(G.k<4)return G.sub?play_():win();if(G.key==='y0'){writer.set(G,'y1','y1','還有「渝」');return}close();fin=100;keep();setTimeout(showFin,500)};
 const close=()=>{G=null;$('game').hidden=true;document.body.classList.remove('gaming');wake()};
 const slotAt=k=>{const r=document.querySelector(`#slots [data-k="${k}"]`).getBoundingClientRect();return[(r.left+r.width/2)/S-W/2,(r.top+r.height/2)/S,r.width/S]};
-const win=()=>{if(stamp)return;const k=G.k;stamp={k,t:0};tip('');won|=1<<k;slots();const b=document.querySelector(`#slots [data-k="${k}"]`);b.classList.add('new','own');setTimeout(()=>b.classList.remove('new'),1300);yes();bell();const[x,y]=slotAt(k);burst(x,y,22,undefined,110);keep()};
+const win=()=>{if(stamp)return;const k=G.k;stamp={k,t:0};tip('');won|=1<<k;ART.m=k;slots();const b=document.querySelector(`#slots [data-k="${k}"]`);b.classList.add('new','own');setTimeout(()=>b.classList.remove('new'),1300);yes();bell();const[x,y]=slotAt(k);burst(x,y,22,undefined,110);keep()};
 const stepStamp=dt=>{if(!stamp)return;stamp.t+=dt;if(stamp.t>=1.5){stamp=null;close();const n=count();if(n===4)finale();else{if(n===1)hint('雪變大了',7000);if(st.auto&&n===2)time('u')}}};
 const slots=()=>document.querySelectorAll('#slots button').forEach((b,k)=>{const o=has(k),w=!o&&!!ART['c'+k];b.classList.toggle('got',o);b.classList.toggle('wrote',w);b.setAttribute('aria-label',['南','西','北','東'][k]+'邊'+(o?`，「${'聖誕快樂'[k]}」亮了`:w?`，「${'聖誕快樂'[k]}」寫好了，過關就會亮`:'，還沒寫'))});
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({won,ART}))}catch(e){}};
@@ -632,7 +633,7 @@ document.fonts?.load('100px "LXGW WenKai TC"','婕渝圖名奶茶店鮮耐震的
 
 const boot=async d=>{size();try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');localStorage.removeItem('jingshan-draw');won=(d&&d.won)??(o.won||0);ART=(d&&d.ART)||o.ART||{};if(won===15)fin=100}catch(e){}slots();if(d&&d.on)Object.assign(st,{a:d.a,lv:d.lv,end:d.end,pre:d.pre,auto:d.auto,s:d.s||[],nm:d.nm,wp:d.wp,t:d.t}),look=d.t,off=d.off||0,sta=d.sta||0,ovl.fill(0),ovl[(sta+2)%4]=1;
   const need=base(look).concat(names(look,st.a>=1?1:0),['pair','sleigh'],PR);let n=0;await Promise.all(need.map(k=>pull(k).then(()=>{n++;const p=round(n/need.length*100);$('fill').style.width=p+'%';$('pct').textContent=p+'%'})));
-  if(won||Object.keys(ART).length){$('play').textContent=won===15?'再看一次':'接著畫';$('fresh').hidden=false}document.body.classList.add('ready');$('load').hidden=true;$('play').hidden=false;requestAnimationFrame(loop);grabSong('night');fetchSet(look).then(()=>{grabSong('wish');setTimeout(warm,1500)});
+  if(won||Object.keys(ART).length){$('play').textContent=won===15?'再看一次':'接著畫';$('fresh').hidden=false}document.body.classList.add('ready');$('load').hidden=true;$('play').hidden=false;requestAnimationFrame(loop);grabSong(tuneNow());fetchSet(look).then(async()=>{for(const n of['night','jingle','noel','deck','tree','wish'])await grabSong(n);setTimeout(warm,800)});
   if(d&&d.on){document.body.classList.toggle('night',look==='n');document.querySelectorAll('#times button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===look));snowIcon();begin()}};
 boot();
 }

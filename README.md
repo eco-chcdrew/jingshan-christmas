@@ -8,4 +8,4 @@
 
 鋼筆字使用「辰宇落雁體」（SIL Open Font License 1.1），內文使用「霞鶩文楷 TC」。
 
-吉他：〈平安夜〉〈We Wish You a Merry Christmas〉，使用 FreePats「Spanish Classical Guitar」真實木吉他錄音（CC0）編奏。
+吉他：〈平安夜〉〈聖誕鈴聲〉〈第一個聖誕〉〈裝飾大廳〉〈聖誕樹〉〈We Wish You a Merry Christmas〉（皆為公有領域曲目），使用 FreePats「Spanish Classical Guitar」真實木吉他錄音（CC0）編奏。
