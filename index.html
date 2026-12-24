@@ -426,7 +426,7 @@ const after=()=>{G.ok=0;if(G.k<4)return G.sub?play_():win();if(G.key==='y0'){wri
 const close=()=>{G=null;$('game').hidden=true;document.body.classList.remove('gaming');wake()};
 const slotAt=k=>{const r=document.querySelector(`#slots [data-k="${k}"]`).getBoundingClientRect();return[(r.left+r.width/2)/S-W/2,(r.top+r.height/2)/S,r.width/S]};
 const win=()=>{if(stamp)return;const k=G.k;stamp={k,t:0};tip('');won|=1<<k;slots();const b=document.querySelector(`#slots [data-k="${k}"]`);b.classList.add('new','own');setTimeout(()=>b.classList.remove('new'),1300);yes();bell();const[x,y]=slotAt(k);burst(x,y,22,undefined,110);keep()};
-const stepStamp=dt=>{if(!stamp)return;stamp.t+=dt;if(stamp.t>=1.5){stamp=null;close();const n=count();if(n===4)finale();else{hint(['','雪變大了','亮了 2 個，還有 2 個','剩最後 1 個'][n],7000);if(st.auto&&n===2)time('u')}}};
+const stepStamp=dt=>{if(!stamp)return;stamp.t+=dt;if(stamp.t>=1.5){stamp=null;close();const n=count();if(n===4)finale();else{if(n===1)hint('雪變大了',7000);if(st.auto&&n===2)time('u')}}};
 const slots=()=>document.querySelectorAll('#slots button').forEach((b,k)=>{const o=has(k),w=!o&&!!ART['c'+k];b.classList.toggle('got',o);b.classList.toggle('wrote',w);b.setAttribute('aria-label',['南','西','北','東'][k]+'邊'+(o?`，「${'聖誕快樂'[k]}」亮了`:w?`，「${'聖誕快樂'[k]}」寫好了，過關就會亮`:'，還沒寫'))});
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({won,ART}))}catch(e){}};
 
