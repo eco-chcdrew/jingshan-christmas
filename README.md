@@ -7,3 +7,5 @@
 設計：Drew
 
 鋼筆字使用「辰宇落雁體」（SIL Open Font License 1.1），內文使用「霞鶩文楷 TC」。
+
+吉他：〈平安夜〉〈We Wish You a Merry Christmas〉，使用 FreePats「Spanish Classical Guitar」真實木吉他錄音（CC0）編奏。
